@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompassAI — Your Step-by-Step Student Career Companion</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            mint: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+            },
+            peach: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.35);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toast-container" class="fixed bottom-24 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-600 via-violet-600 to-fuchsia-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="fa-solid fa-compass text-lg"></i>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-xl tracking-tight bg-gradient-to-r from-brand-700 to-violet-700 bg-clip-text text-transparent">CompassAI</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Student Mentor</span>
+        </div>
+      </div>
+
+      <!-- Active Career Pill (Shows current locked target) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="active-path-badge" onclick="switchTab('discover')" class="cursor-pointer flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-brand-50 border border-slate-200 transition text-xs sm:text-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-slate-500 hidden md:inline">Target Path:</span>
+          <strong id="header-career-name" class="font-semibold text-slate-800 truncate max-w-[130px] sm:max-w-[200px]">Full-Stack & AI Builder</strong>
+          <i class="fa-solid fa-pen text-[10px] text-slate-400"></i>
+        </div>
+
+        <!-- Open AI Mentor Button -->
+        <button onclick="toggleMentorDrawer(true)" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-brand-600 to-violet-600 hover:from-brand-700 hover:to-violet-700 text-white font-medium text-xs sm:text-sm shadow-md shadow-brand-500/25 transition active:scale-95">
+          <i class="fa-solid fa-sparkles"></i>
+          <span>Ask Mentor</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 space-y-6">
+
+    <!-- Section 1: Student Personalization & "My Stage & Vibe" Companion Bar -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div class="space-y-1.5 max-w-xl">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-full">
+            <i class="fa-solid fa-seedling"></i>
+            <span>Step-by-Step Guidance • Zero Overwhelm</span>
+          </div>
+          <h1 id="hero-greeting" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+            Hey Explorer! Let’s figure out your next small step.
+          </h1>
+          <p id="hero-subtext" class="text-sm text-slate-600 leading-relaxed">
+            Tell CompassAI where you are right now. Everything below—careers, skills, zero-to-hero projects, and beginner opportunities—adapts automatically.
+          </p>
+        </div>
+
+        <!-- Interactive Stage, Stream & Confusion Selector -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[540px]">
+          <!-- Stage -->
+          <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
+            <label for="select-stage" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">1. My Current Stage</label>
+            <select id="select-stage" onchange="updateProfileState()" class="w-full bg-white text-sm font-semibold text-slate-800 rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="school">Class 10 / 11 / 12</option>
+              <option value="college_early" selected>College (1st / 2nd Year)</option>
+              <option value="college_senior">College (3rd / Final Year)</option>
+              <option value="switcher">Exploring / Career Switcher</option>
+            </select>
+          </div>
+
+          <!-- Broad Interest -->
+          <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
+            <label for="select-stream" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">2. Stream / Interest</label>
+            <select id="select-stream" onchange="updateProfileState()" class="w-full bg-white text-sm font-semibold text-slate-800 rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">Not Sure Yet (Show All)</option>
+              <option value="tech" selected>Tech & Engineering</option>
+              <option value="arts">Arts, Design & Media</option>
+              <option value="commerce">Business, Commerce & Finance</option>
+              <option value="science">Science, Biotech & Health</option>
+              <option value="interdisciplinary">Interdisciplinary (Product / Policy)</option>
+            </select>
+          </div>
+
+          <!-- Confusion / Vibe Level -->
+          <div class="bg-slate-50/90 p-3 rounded-2xl border border-slate-200/80">
+            <label for="select-vibe" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">3. Current Vibe</label>
+            <select id="select-vibe" onchange="updateProfileState()" class="w-full bg-white text-sm font-semibold text-slate-800 rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="lost" selected>"I have zero idea where to start"</option>
+              <option value="curious">"I know my stream, need skills"</option>
+              <option value="builder">"Ready to build projects"</option>
+              <option value="hunter">"Looking for internships/hackathons"</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Companion "Today's Next Micro-Step" Banner -->
+      <div class="mt-5 pt-4 border-t border-slate-200/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-brand-50/80 via-violet-50/70 to-fuchsia-50/60 p-4 rounded-2xl">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white shadow-sm flex items-center justify-center text-brand-600 shrink-0 mt-0.5 sm:mt-0">
+            <i class="fa-solid fa-route"></i>
+          </div>
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Your Personal Compass Recommendation</span>
+            <p id="next-micro-step-text" class="text-sm font-medium text-slate-800">
+              Start by locking in a career path below, or take the 30-second Stream Decider Quiz if you're torn between options.
+            </p>
+          </div>
+        </div>
+        <button id="next-micro-step-btn" onclick="handleSmartAction()" class="shrink-0 px-4 py-2 rounded-xl bg-white hover:bg-brand-600 text-brand-700 hover:text-white font-semibold text-xs border border-brand-200 shadow-sm transition">
+          Take Next Step <i class="fa-solid fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4 Core Pillars Navigation Bar -->
+    <nav aria-label="Career Companion Pillars" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      <button id="tab-btn-discover" onclick="switchTab('discover')" class="tab-btn tab-active flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white text-left transition">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-binoculars"></i>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase opacity-80">Step 1</div>
+          <div class="font-display font-bold text-sm sm:text-base leading-tight">Discover Careers</div>
+        </div>
+      </button>
+
+      <button id="tab-btn-learn" onclick="switchTab('learn')" class="tab-btn flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 text-left transition">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Step 2</div>
+          <div class="font-display font-bold text-sm sm:text-base leading-tight">Learn & Upskill</div>
+        </div>
+      </button>
+
+      <button id="tab-btn-build" onclick="switchTab('build')" class="tab-btn flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 text-left transition">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-hammer"></i>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Step 3</div>
+          <div class="font-display font-bold text-sm sm:text-base leading-tight">Build & Showcase</div>
+        </div>
+      </button>
+
+      <button id="tab-btn-opportunities" onclick="switchTab('opportunities')" class="tab-btn flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 text-left transition">
+        <div class="w-10 h-10 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-lg shrink-0">
+          <i class="fa-solid fa-rocket"></i>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold uppercase text-slate-400">Step 4</div>
+          <div class="font-display font-bold text-sm sm:text-base leading-tight">Opportunities</div>
+        </div>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 1: DISCOVER CAREER OPTIONS                                     -->
+    <!-- ===================================================================== -->
+    <section id="panel-discover" class="pillar-panel space-y-6">
+      <!-- Top Tools: Stream Decider Quiz Banner + Interest Tag Filters -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-l-4 border-l-brand-600">
+        <div class="space-y-1">
+          <h2 class="font-display font-bold text-lg sm:text-xl text-slate-900">
+            Confused after Class 10, 12, or in 1st Year College?
+          </h2>
+          <p class="text-sm text-slate-600">
+            Don’t pick a stream just because friends did. Answer 3 fun questions about how your brain works, and CompassAI will suggest matching streams & careers.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button onclick="openStreamQuizModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>30-Sec Stream & Career Quiz</span>
+          </button>
+          <button onclick="askMentorCustom('I am really confused about which career stream fits me best. Can you ask me 3 simple questions one by one to help me figure it out?')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm border border-slate-200 transition flex items-center gap-2">
+            <i class="fa-regular fa-comments text-brand-600"></i>
+            <span>Talk to AI Mentor</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Pills: "What I Enjoy Doing" -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-display font-bold text-base text-slate-800">Filter by What You Naturally Enjoy Doing:</h3>
+          <span id="career-count-label" class="text-xs font-medium text-slate-500">Showing all career paths</span>
+        </div>
+        <div id="enjoy-tags-container" class="flex flex-wrap gap-2">
+          <button onclick="setEnjoyFilter('all')" data-enjoy="all" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition">All Vibes</button>
+          <button onclick="setEnjoyFilter('building')" data-enjoy="building" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🛠️ Building & Coding Things</button>
+          <button onclick="setEnjoyFilter('visual')" data-enjoy="visual" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🎨 Visual Storytelling & Design</button>
+          <button onclick="setEnjoyFilter('puzzles')" data-enjoy="puzzles" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🧩 Solving Logic & Data Puzzles</button>
+          <button onclick="setEnjoyFilter('people')" data-enjoy="people" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🤝 Leading & Helping People</button>
+          <button onclick="setEnjoyFilter('science')" data-enjoy="science" class="enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🔬 Experiments & Nature</button>
+        </div>
+      </div>
+
+      <!-- Career Cards Grid -->
+      <div id="careers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 2: LEARN & UPSKILL (PERSONALIZED SKILL ROADMAP)                -->
+    <!-- ===================================================================== -->
+    <section id="panel-learn" class="pillar-panel hidden space-y-6">
+      <!-- Readiness Overview Card -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span id="learn-stream-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-700">Tech & Engineering</span>
+              <span class="text-xs text-slate-500">Personalized Skill Roadmap</span>
+            </div>
+            <h2 id="learn-career-title" class="font-display font-extrabold text-2xl text-slate-900">Full-Stack & AI Builder</h2>
+            <p id="learn-career-summary" class="text-sm text-slate-600 max-w-2xl">
+              Focus on one tier at a time. You don’t need 20 certificates—just master the Foundation skills first, then move to Core.
+            </p>
+          </div>
+
+          <!-- Progress Ring / Meter Box -->
+          <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 min-w-[230px]">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+              <span>Career Readiness</span>
+              <span id="skill-progress-percent" class="text-brand-600 text-sm">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="skill-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="skill-progress-caption" class="text-[11px] text-slate-500 mt-2">
+              0 of 9 skills mastered • Click any skill status to update!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Tier Skill Roadmap Container -->
+      <div id="skills-tiers-container" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Foundation, Core, Standout columns injected dynamically -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 3: BUILD & SHOWCASE (ZERO-TO-HERO PROJECT BUILDER)             -->
+    <!-- ===================================================================== -->
+    <section id="panel-build" class="pillar-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left 8 Cols: Guided Step-by-Step Project Builder -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Zero-to-Hero Guided Builder</span>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">Build Real Proof of Work (Even From Zero)</h2>
+              </div>
+              <!-- Project Selector Tabs for current career -->
+              <div id="project-selector-pills" class="flex flex-wrap gap-2">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Active Project Details & Step-by-Step Checklist -->
+            <div id="active-project-workspace" class="space-y-5 pt-2">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Live Student Portfolio Preview Card -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 border-2 border-brand-100 sticky top-24 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">
+                <i class="fa-solid fa-id-badge mr-1"></i> Live Student Showcase
+              </span>
+              <button onclick="copyPortfolioSummary()" class="text-xs font-semibold text-slate-600 hover:text-brand-600 flex items-center gap-1 bg-slate-100 hover:bg-brand-50 px-2.5 py-1 rounded-lg transition">
+                <i class="fa-regular fa-copy"></i> Copy Bio
+              </button>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white space-y-3 shadow-lg">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-400 to-fuchsia-400 flex items-center justify-center font-display font-bold text-lg text-slate-950">
+                  <i class="fa-solid fa-user-astronaut"></i>
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base">Student Builder Profile</h3>
+                  <p id="portfolio-career-tag" class="text-xs text-indigo-200">Aspiring Full-Stack & AI Builder</p>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-white/10 space-y-2">
+                <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Verified Skills</div>
+                <div id="portfolio-skills-chips" class="flex flex-wrap gap-1.5">
+                  <span class="text-xs text-slate-400 italic">Mark skills in Step 2 to display here</span>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-white/10 space-y-2">
+                <div class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Projects Built</div>
+                <div id="portfolio-projects-list" class="space-y-1.5 text-xs">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-500 leading-relaxed">
+              <i class="fa-solid fa-circle-info text-brand-500 mr-1"></i>
+              <strong>Why this matters:</strong> Colleges, hackathons, and internship recruiters care far more about 1 finished project than 10 unfinished video courses.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PILLAR 4: DISCOVER OPPORTUNITIES (HACKATHONS, INTERNSHIPS, CHALLENGES)-->
+    <!-- ===================================================================== -->
+    <section id="panel-opportunities" class="pillar-panel hidden space-y-6">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-700 bg-fuchsia-50 px-2.5 py-1 rounded-full">Curated & Beginner-Safe</span>
+          <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mt-1">
+            Hackathons, Competitions & First Internships
+          </h2>
+          <p class="text-sm text-slate-600">
+            Filtered for <strong id="opp-career-label" class="text-slate-900">Full-Stack & AI Builder</strong>. Look for the <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">First-Timer Friendly</span> badge if you've never applied before!
+          </p>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setOppFilter('all')" data-opp="all" class="opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">All Matches</button>
+          <button onclick="setOppFilter('hackathon')" data-opp="hackathon" class="opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">⚡ Hackathons & Ideathons</button>
+          <button onclick="setOppFilter('internship')" data-opp="internship" class="opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">💼 Micro-Internships</button>
+          <button onclick="setOppFilter('challenge')" data-opp="challenge" class="opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition">🏆 Case & Design Challenges</button>
+        </div>
+      </div>
+
+      <!-- Opportunities Grid -->
+      <div id="opportunities-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STREAM & CAREER DECIDER QUIZ MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 relative">
+      <button onclick="closeStreamQuizModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-1 rounded-full">Stream & Career Finder</span>
+        <h3 class="font-display font-extrabold text-xl text-slate-900 mt-2">Let’s find your natural sweet spot</h3>
+        <p class="text-xs text-slate-500 mt-0.5">No right or wrong answers—pick what feels most like you.</p>
+      </div>
+
+      <div id="quiz-body" class="space-y-4">
+        <!-- Quiz Question 1 -->
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-2">1. On a free Sunday afternoon, what sounds least boring?</label>
+          <div class="grid grid-cols-1 gap-2">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="tech" checked class="accent-brand-600">
+              <span class="text-sm text-slate-700">Tinkering with apps, gadgets, or figuring out how software works</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="arts" class="accent-brand-600">
+              <span class="text-sm text-slate-700">Sketching, editing videos, redesigning posters, or storytelling</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="commerce" class="accent-brand-600">
+              <span class="text-sm text-slate-700">Planning how to sell something, analyzing money, or startup ideas</span>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer transition">
+              <input type="radio" name="q1" value="science" class="accent-brand-600">
+              <span class="text-sm text-slate-700">Watching science/health documentaries, biology, or climate research</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quiz Question 2 -->
+        <div>
+          <label class="block text-sm font-bold text-slate-800 mb-2">2. In a group school/college project, which role do you naturally take?</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer text-xs font-medium">
+              <input type="radio" name="q2" value="builder" checked class="accent-brand-600">
+              <span>The technical/logic builder</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer text-xs font-medium">
+              <input type="radio" name="q2" value="presenter" class="accent-brand-600">
+              <span>Making the slides & visuals pop</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer text-xs font-medium">
+              <input type="radio" name="q2" value="organizer" class="accent-brand-600">
+              <span>Organizing everyone & pitching</span>
+            </label>
+            <label class="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 hover:border-brand-400 cursor-pointer text-xs font-medium">
+              <input type="radio" name="q2" value="researcher" class="accent-brand-600">
+              <span>Deep research & fact-checking</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeStreamQuizModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+        <button onclick="submitStreamQuiz()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md transition">
+          Reveal My Best Match <i class="fa-solid fa-sparkles ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING AI CAREER MENTOR DRAWER (POWERED BY GEMINI API)              -->
+  <!-- ===================================================================== -->
+  <!-- Floating Quick-Launch Pill -->
+  <button onclick="toggleMentorDrawer(true)" class="fixed bottom-5 right-5 z-40 flex items-center gap-3 px-4 py-3 rounded-full bg-slate-900 hover:bg-brand-700 text-white shadow-xl shadow-slate-900/25 transition animate-float">
+    <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-400 to-fuchsia-400 flex items-center justify-center text-slate-950 font-bold">
+      <i class="fa-solid fa-robot"></i>
+    </span>
+    <div class="text-left pr-1">
+      <div class="text-xs font-bold leading-none">CompassAI Mentor</div>
+      <div class="text-[10px] text-slate-300 mt-0.5">Ask anything • Step-by-step</div>
+    </div>
+  </button>
+
+  <!-- Slide-Over Mentor Drawer -->
+  <div id="mentor-drawer-backdrop" onclick="toggleMentorDrawer(false)" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs transition-opacity"></div>
+  <aside id="mentor-drawer" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[440px] bg-white shadow-2xl border-l border-slate-200 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="p-4 sm:p-5 bg-gradient-to-r from-brand-600 via-violet-600 to-indigo-700 text-white flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center text-lg">
+          <i class="fa-solid fa-compass"></i>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-base leading-tight">CompassAI Personal Mentor</h3>
+          <p id="mentor-context-subtitle" class="text-[11px] text-indigo-100">Guiding: College (1st/2nd Yr) • Full-Stack & AI</p>
+        </div>
+      </div>
+      <button onclick="toggleMentorDrawer(false)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="p-3 bg-slate-50 border-b border-slate-200 flex gap-2 overflow-x-auto custom-scrollbar shrink-0">
+      <button onclick="askMentorCustom('I feel overwhelmed. Give me just ONE tiny 30-minute action I can do today for my chosen career.')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-brand-400 text-slate-700 transition">
+        🌱 Give me 1 tiny step today
+      </button>
+      <button onclick="askMentorCustom('Explain what a typical day looks like in my selected career path in simple student-friendly language.')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-brand-400 text-slate-700 transition">
+        👀 Day in the life
+      </button>
+      <button onclick="askMentorCustom('Help me write a short, confident cold message to apply for a beginner internship or hackathon team.')" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-brand-400 text-slate-700 transition">
+        ✉️ Write beginner pitch
+      </button>
+    </div>
+
+    <!-- Chat History Container -->
+    <div id="mentor-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar bg-slate-50/40">
+      <!-- Initial warm welcome message -->
+      <div class="flex items-start gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+          <i class="fa-solid fa-sparkles text-xs"></i>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-3.5 text-sm text-slate-700 shadow-xs space-y-2">
+          <p>Hey there! 👋 I’m your personal career companion—not a boring search engine.</p>
+          <p>Whether you're in Class 10 picking a stream, or in college wondering how to build your first project from zero, I’ll break things down into <strong>calm, bite-sized steps</strong>.</p>
+          <p class="text-xs text-brand-700 font-medium">What’s currently stressing you out or confusing you most?</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input Box -->
+    <form onsubmit="handleMentorSubmit(event)" class="p-3.5 bg-white border-t border-slate-200 flex items-center gap-2">
+      <input id="mentor-input" type="text" placeholder="Ask about streams, skills, projects, or internships..." class="flex-1 text-sm bg-slate-100 focus:bg-white rounded-xl px-3.5 py-2.5 border border-transparent focus:border-brand-400 focus:outline-none transition" required />
+      <button type="submit" id="mentor-send-btn" class="w-10 h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-sm transition shrink-0">
+        <i class="fa-solid fa-paper-plane text-xs"></i>
+      </button>
+    </form>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & GEMINI AI INTEGRATION                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. RICH STUDENT-FRIENDLY DATASET ACROSS ALL STREAMS
+    // -------------------------------------------------------------------------
+    const CAREERS_DB = [
+      {
+        id: 'fullstack-ai',
+        title: 'Full-Stack & AI Builder',
+        stream: 'tech',
+        streamLabel: 'Tech & Engineering',
+        enjoyTags: ['building', 'puzzles'],
+        badgeColor: 'bg-indigo-100 text-indigo-700',
+        icon: 'fa-code',
+        tagline: 'Build websites, mobile apps, and smart AI tools people actually use.',
+        after10th: 'Science (PCM) or any stream + self-paced coding',
+        whyStudentsLoveIt: 'You can build real apps from your laptop right now without waiting for a degree.',
+        skills: {
+          foundation: [
+            { id: 'html-css', name: 'HTML, CSS & Responsive Layouts', why: 'Every website and web app starts with clean structure and mobile-friendly design.', learnTip: 'Build a personal bio page in 2 days using free interactive sandboxes.' },
+            { id: 'js-basics', name: 'JavaScript Fundamentals', why: 'Brings buttons, forms, and logic to life in the browser.', learnTip: 'Practice by making a live quiz or calculator—avoid passive 20-hour lectures.' },
+            { id: 'git-github', name: 'Git & GitHub Basics', why: 'Your public proof-of-work portfolio where recruiters & hackathon teams see your code.', learnTip: 'Push 1 small project repo with a neat README screenshot.' }
+          ],
+          core: [
+            { id: 'react-ui', name: 'Modern Frontend (React / Tailwind)', why: 'Lets you build fast, interactive dashboards like top startups.', learnTip: 'Convert a static HTML page into reusable components.' },
+            { id: 'apis-backend', name: 'APIs & Backend Basics (Node/Python)', why: 'Connects your app to databases, user logins, and AI models.', learnTip: 'Build a simple Notes API or weather fetcher.' },
+            { id: 'prompt-ai', name: 'Integrating LLM APIs (Gemini)', why: 'Turn ordinary apps into intelligent assistants and study tools.', learnTip: 'Add an AI summarizer feature to a simple web app.' }
+          ],
+          standout: [
+            { id: 'deploy-prod', name: 'Deployment & Live Hosting', why: 'A live clickable link beats a local zip file 100% of the time.', learnTip: 'Deploy on Vercel, Netlify, or GitHub Pages in 5 minutes.' },
+            { id: 'system-thinking', name: 'Problem Solving & Debugging', why: 'Helps you crack hackathons and technical internship interviews.', learnTip: 'Solve 3 easy logic problems a week and explain your thought process aloud.' },
+            { id: 'hackathon-ship', name: '48-Hour Rapid Prototyping', why: 'Shows employers you can ship working solutions under deadlines.', learnTip: 'Join 1 beginner-friendly online hackathon.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-study-buddy',
+            title: 'Smart Exam Revision & Pomodoro Planner',
+            difficulty: 'Zero-to-Hero • Beginner',
+            timeEstimate: '1 Weekend',
+            summary: 'A distraction-free web app that breaks a student’s syllabus into daily 25-minute focus blocks.',
+            steps: [
+              { title: 'Step 1: Sketch & Setup (30 mins)', detail: 'Draw 3 boxes on paper: Subject Input, Today’s Task List, and a 25-min Timer. Create a single index.html file.', promptTip: 'Starter idea: Keep only 3 colors—soft white, slate text, and one accent color.' },
+              { title: 'Step 2: Build the Task & Timer UI (1 hr)', detail: 'Create an input form to add chapters and a display card showing 25:00 with Start/Pause buttons.', promptTip: 'Use Tailwind CSS classes like rounded-2xl and shadow-sm so it looks modern immediately.' },
+              { title: 'Step 3: Add Countdown Logic & Save Progress (1.5 hrs)', detail: 'Write a JavaScript setInterval timer and save tasks in localStorage so refreshing doesn’t erase them.', promptTip: 'Test what happens when the timer hits 00:00—add a gentle chime or celebration badge!' },
+              { title: 'Step 4: Publish & Showcase (30 mins)', detail: 'Upload to GitHub, host it live, and record a 20-second screen video of yourself using it.', promptTip: 'Write 3 bullet points explaining what problem it solves for students.' }
+            ]
+          },
+          {
+            id: 'proj-ai-flashcards',
+            title: 'AI Lecture Notes-to-Flashcard Generator',
+            difficulty: 'Intermediate',
+            timeEstimate: '3–4 Days',
+            summary: 'Paste messy class notes and automatically generate interactive quiz flashcards.',
+            steps: [
+              { title: 'Step 1: Design the Paste & Card Flip UI', detail: 'Create a textarea on the left and a clickable flip-card preview on the right.', promptTip: 'Focus on clean readability first.' },
+              { title: 'Step 2: Structure JSON Flashcard Data', detail: 'Define a clean array of { question, answer, hint } objects and test with mock biology/history notes.', promptTip: 'Always test with dummy data before connecting live APIs.' },
+              { title: 'Step 3: Connect Gemini API for Auto-Generation', detail: 'Send the pasted notes with a structured JSON prompt to generate 5 concise flashcards.', promptTip: 'Add a friendly loading spinner while cards generate.' },
+              { title: 'Step 4: Share with Classmates', detail: 'Deploy live and ask 3 friends to test it with their actual exam notes.', promptTip: 'Real user feedback makes your portfolio story stand out!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ui-ux-designer',
+        title: 'UI/UX & Product Designer',
+        stream: 'arts',
+        streamLabel: 'Arts, Design & Media',
+        enjoyTags: ['visual', 'people'],
+        badgeColor: 'bg-pink-100 text-pink-700',
+        icon: 'fa-pen-nib',
+        tagline: 'Design intuitive apps, visual brands, and joyful human experiences—no heavy coding needed.',
+        after10th: 'Any Stream (Arts/Humanities, Commerce, or Science) + Design Portfolio',
+        whyStudentsLoveIt: 'Blends psychology, visual creativity, and modern tech—high demand across every industry.',
+        skills: {
+          foundation: [
+            { id: 'design-principles', name: 'Typography, Color & Spacing', why: 'Makes designs look clean, trustworthy, and effortless to read.', learnTip: 'Take 3 popular apps and trace their spacing and font sizes.' },
+            { id: 'figma-basics', name: 'Figma Interface & Auto-Layout', why: 'The #1 free industry tool used by designers worldwide.', learnTip: 'Recreate 3 screens of Spotify or Swiggy in Figma to build muscle memory.' },
+            { id: 'user-empathy', name: 'User Research & Empathy Mapping', why: 'Good design solves real user frustration, not just making things pretty.', learnTip: 'Interview 3 friends about what annoys them in their school/college portal.' }
+          ],
+          core: [
+            { id: 'wireframing', name: 'Wireframing & User Flows', why: 'Maps out every screen step-by-step before spending hours on colors.', learnTip: 'Sketch low-fidelity boxes on paper first.' },
+            { id: 'prototyping', name: 'Interactive Clickable Prototypes', why: 'Lets people tap through your app idea on their phone before a single line of code is written.', learnTip: 'Link buttons and smooth screen transitions in Figma.' },
+            { id: 'design-systems', name: 'Reusable Components & Design Systems', why: 'Keeps buttons, cards, and icons consistent across 20+ screens.', learnTip: 'Build a mini button + card kit.' }
+          ],
+          standout: [
+            { id: 'case-study', name: 'UX Case Study Storytelling', why: 'Design internships hire based on how you explain your thinking, not just final screens.', learnTip: 'Document Problem → Research → Sketches → Final UI.' },
+            { id: 'accessibility', name: 'Inclusive & Accessible Design', why: 'Ensures color contrast and readability work for everyone.', learnTip: 'Check contrast ratios on all text buttons.' },
+            { id: 'dev-handoff', name: 'Developer Handoff Basics', why: 'Helps you collaborate smoothly with engineers in hackathons.', learnTip: 'Label layers neatly and export clean assets.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-campus-redesign',
+            title: 'Redesigning a Confusing School/College App',
+            difficulty: 'Zero-to-Hero • No Coding',
+            timeEstimate: '1 Weekend',
+            summary: 'Pick a clunky student portal or bus-tracking app and redesign it into a calm, modern mobile experience.',
+            steps: [
+              { title: 'Step 1: Find 3 Real Pain Points (45 mins)', detail: 'Take screenshots of a confusing student website/app and circle 3 frustrating things (e.g., tiny text, hidden timetable).', promptTip: 'Ask 2 classmates what they struggle to find on it.' },
+              { title: 'Step 2: Sketch Better Wireframes on Paper (1 hr)', detail: 'Draw 3 mobile screens: Clean Home Dashboard, Quick Timetable, and Notifications.', promptTip: 'Put the most-used action right at thumb reach.' },
+              { title: 'Step 3: Design High-Fidelity Screens in Figma (2 hrs)', detail: 'Apply a clean font (Inter/Plus Jakarta), rounded cards, and clear visual hierarchy.', promptTip: 'Limit yourself to 2 main brand colors + soft gray backgrounds.' },
+              { title: 'Step 4: Publish a 1-Page Case Study (45 mins)', detail: 'Put "Before vs. After" side-by-side in Notion or Behance explaining why each change helps students.', promptTip: 'Before/After comparisons immediately grab a mentor’s attention!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fintech-business',
+        title: 'FinTech & Business Analyst',
+        stream: 'commerce',
+        streamLabel: 'Business, Commerce & Finance',
+        enjoyTags: ['puzzles', 'people'],
+        badgeColor: 'bg-emerald-100 text-emerald-700',
+        icon: 'fa-chart-line',
+        tagline: 'Understand how money, startups, and data drive smart business decisions.',
+        after10th: 'Commerce (with Maths/Applied Maths) or Economics + Analytics',
+        whyStudentsLoveIt: 'Combines financial smarts with modern digital startups—great pathway to entrepreneurship or consulting.',
+        skills: {
+          foundation: [
+            { id: 'excel-sheets', name: 'Spreadsheets & Data Modeling', why: 'Every business, startup, and bank runs on clean financial models.', learnTip: 'Learn VLOOKUP/XLOOKUP, Pivot Tables, and basic budgeting formulas.' },
+            { id: 'finance-101', name: 'Unit Economics & Finance Basics', why: 'Helps you know if a business actually makes profit or loses money per customer.', learnTip: 'Analyze how a local café or food delivery app makes money.' },
+            { id: 'business-comm', name: 'Structured Storytelling & Decks', why: 'Turns messy numbers into clear 5-slide executive recommendations.', learnTip: 'Practice writing 1-sentence headlines on every presentation slide.' }
+          ],
+          core: [
+            { id: 'sql-data', name: 'SQL & Business Data Querying', why: 'Lets you pull real customer trends from company databases independently.', learnTip: 'Practice SELECT, GROUP BY, and JOIN on sample retail datasets.' },
+            { id: 'market-research', name: 'Competitor & Market Sizing', why: 'Essential for case competitions, consulting, and startup pitches.', learnTip: 'Estimate how many students in your city buy study guides each year.' },
+            { id: 'dashboard-viz', name: 'Visual Dashboards (PowerBI / Looker)', why: 'Decision-makers love visual charts over 1,000-row spreadsheets.', learnTip: 'Turn a CSV dataset into a 4-chart interactive dashboard.' }
+          ],
+          standout: [
+            { id: 'startup-pitch', name: 'Startup Financial Pitching', why: 'Helps you win college B-Plan & case competitions.', learnTip: 'Build a 12-month revenue & expense forecast for a student startup.' },
+            { id: 'fintech-trends', name: 'Digital Payments & FinTech Ecosystems', why: 'Shows deep industry awareness beyond textbook accounting.', learnTip: 'Study how UPI, micro-investing, or student credit apps work.' },
+            { id: 'case-solving', name: 'Guesstimates & Case Frameworks', why: 'The exact skill tested in top analyst & consulting internships.', learnTip: 'Solve 1 business case study every weekend with a friend.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-startup-model',
+            title: 'Student Startup Business Plan & Financial Model',
+            difficulty: 'Zero-to-Hero • Beginner',
+            timeEstimate: '1 Weekend',
+            summary: 'Create a complete 5-slide investor pitch deck and 1-year spreadsheet budget for a campus startup idea.',
+            steps: [
+              { title: 'Step 1: Pick a Campus Problem (30 mins)', detail: 'Choose a real student need—like affordable textbook rentals, healthy tiffin delivery, or peer tutoring.', promptTip: 'Survey 5 students on how much they’d actually pay for it.' },
+              { title: 'Step 2: Build a Simple Revenue Spreadsheet (1.5 hrs)', detail: 'In Google Sheets/Excel, calculate Cost per Order, Selling Price, Monthly Users, and Break-Even point.', promptTip: 'Keep formulas transparent and highlight profit margins in green.' },
+              { title: 'Step 3: Create a 5-Slide Pitch Deck (1.5 hrs)', detail: 'Slide 1: Problem, Slide 2: Solution, Slide 3: Market Size, Slide 4: Money Math, Slide 5: Launch Plan.', promptTip: 'Use charts instead of paragraphs of text.' },
+              { title: 'Step 4: Present & Refine (30 mins)', detail: 'Pitch it in 3 minutes to a friend or CompassAI Mentor for tough investor questions.', promptTip: 'Great entry project for National Case Competitions!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'biotech-health',
+        title: 'Biotech & Health Innovator',
+        stream: 'science',
+        streamLabel: 'Science, Biotech & Health',
+        enjoyTags: ['science', 'puzzles'],
+        badgeColor: 'bg-teal-100 text-teal-700',
+        icon: 'fa-dna',
+        tagline: 'Explore genetics, medical breakthroughs, bioinformatics, and sustainable life sciences.',
+        after10th: 'Science (PCB or PCMB) → B.Sc / B.Tech Biotech, Bioinformatics, or Life Sciences',
+        whyStudentsLoveIt: 'Goes far beyond traditional medicine—combines biology with data, lab research, and healthcare innovation.',
+        skills: {
+          foundation: [
+            { id: 'bio-foundations', name: 'Cell Biology & Genetics Core', why: 'The building blocks of modern diagnostics, vaccines, and biotech.', learnTip: 'Use visual 3D cell/DNA animations to grasp mechanisms deeply.' },
+            { id: 'sci-reading', name: 'Reading Scientific Research Papers', why: 'Separates passive textbook learners from real student researchers.', learnTip: 'Start by reading Abstract → Figures → Conclusion of open-access papers.' },
+            { id: 'lab-ethics', name: 'Lab Safety & Experimental Design', why: 'Teaches how to test hypotheses cleanly with proper control groups.', learnTip: 'Design a simple home/school plant growth or fermentation experiment.' }
+          ],
+          core: [
+            { id: 'bioinformatics', name: 'Bioinformatics & Biological Databases', why: 'Modern biology runs on DNA/protein databases like NCBI & BLAST.', learnTip: 'Try running a free sequence alignment on NCBI BLAST.' },
+            { id: 'biostats', name: 'Biostatistics & Data Analysis', why: 'Proves whether a medical or agricultural result is statistically real.', learnTip: 'Learn basic p-values, averages, and graph plotting in Python or Excel.' },
+            { id: 'sci-writing', name: 'Scientific Literature Review Writing', why: 'Helps you publish student review articles or win science fairs.', learnTip: 'Summarize 3 recent papers on a topic like CRISPR or gut microbiome.' }
+          ],
+          standout: [
+            { id: 'igem-prep', name: 'Synthetic Biology & iGEM Concepts', why: 'Opens doors to international student biotech competitions.', learnTip: 'Explore past student iGEM project wikis online for inspiration.' },
+            { id: 'health-tech', name: 'Digital Health & Diagnostics', why: 'Bridges biology with wearable sensors and AI disease screening.', learnTip: 'Research how mobile apps detect skin or eye conditions early.' },
+            { id: 'lab-pitch', name: 'Cold-Emailing Research Professors', why: 'The #1 way undergrads land real wet-lab or dry-lab internships.', learnTip: 'Write a 5-line email referencing one specific paper from the prof’s lab.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-bio-explainer',
+            title: 'Interactive Disease / Gene Bioinformatics Report',
+            difficulty: 'Zero-to-Hero • Laptop Only',
+            timeEstimate: '1 Weekend',
+            summary: 'Use free public NCBI databases to analyze a real gene mutation and present an illustrated scientific brief.',
+            steps: [
+              { title: 'Step 1: Pick a Fascinating Gene or Trait (30 mins)', detail: 'Choose something relatable like Lactase persistence, Hemoglobin (HBB), or BRCA1.', promptTip: 'Write down 3 questions you want to answer about it.' },
+              { title: 'Step 2: Explore Public NCBI Gene Data (1.5 hrs)', detail: 'Look up the gene’s chromosome location, protein function, and known variants on NCBI.', promptTip: 'Take clean screenshots of the sequence summary.' },
+              { title: 'Step 3: Create a Visual Infographic / Report (1.5 hrs)', detail: 'Explain how the healthy protein works vs. what happens when mutated, using clear analogies.', promptTip: 'Make it understandable to a Class 10 student!' },
+              { title: 'Step 4: Share on LinkedIn / Science Club (30 mins)', detail: 'Publish your visual brief—great proof of curiosity when emailing biology professors for internships.', promptTip: 'Professors love students who take initiative outside exams.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'digital-media-creator',
+        title: 'Digital Media, Film & Brand Storyteller',
+        stream: 'arts',
+        streamLabel: 'Arts, Design & Media',
+        enjoyTags: ['visual', 'people'],
+        badgeColor: 'bg-orange-100 text-orange-700',
+        icon: 'fa-film',
+        tagline: 'Craft compelling video essays, brand campaigns, podcasts, and digital content strategies.',
+        after10th: 'Any Stream (Humanities/Arts, Commerce, or Science) → Mass Comm, Media, or Self-Built Portfolio',
+        whyStudentsLoveIt: 'Every company, creator, and startup needs sharp storytellers who capture attention ethically.',
+        skills: {
+          foundation: [
+            { id: 'story-hooks', name: 'Scriptwriting & Storytelling Hooks', why: 'Great editing can’t save a boring story; strong structure hooks viewers in 3 seconds.', learnTip: 'Analyze the first 10 seconds of your 5 favorite YouTube videos.' },
+            { id: 'video-editing', name: 'Video Editing & Pacing (CapCut / Premiere)', why: 'Turning raw clips into emotional, crisp visual stories.', learnTip: 'Edit a 60-second story using only clips shot on your phone.' },
+            { id: 'visual-framing', name: 'Composition, Lighting & Audio Basics', why: 'Clean audio and natural window lighting beat expensive cameras.', learnTip: 'Practice recording voiceovers in a quiet room with zero echo.' }
+          ],
+          core: [
+            { id: 'content-strategy', name: 'Audience Analytics & Content Strategy', why: 'Helps brands grow organically instead of guessing what to post.', learnTip: 'Track retention, shares, and comments on a 7-day mini series.' },
+            { id: 'brand-copy', name: 'Copywriting & Brand Voice', why: 'Words on websites, thumbnails, and ads drive action.', learnTip: 'Rewrite 5 boring product descriptions to sound human and exciting.' },
+            { id: 'motion-graphics', name: 'Basic Motion Graphics & Thumbnails', why: 'Boosts click-through rates and visual polish.', learnTip: 'Design 3 contrasting thumbnail concepts for one video.' }
+          ],
+          standout: [
+            { id: 'docu-series', name: 'Mini-Documentary / Campaign Production', why: 'Proves you can take a creative project from concept to release.', learnTip: 'Film a 3-minute mini-doc about an inspiring local artisan or student club.' },
+            { id: 'creator-collab', name: 'Brand Partnerships & Media Kits', why: 'Turns creative passion into paid freelance or agency internships.', learnTip: 'Build a 1-page media portfolio showcasing your best 4 pieces.' },
+            { id: 'ai-media', name: 'AI-Assisted Storyboarding & Workflow', why: 'Speeds up research, rough cuts, and visual moodboards.', learnTip: 'Use AI to brainstorm 10 fresh angles for a topic.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-mini-doc',
+            title: '90-Second "Untold Campus Story" Mini-Documentary',
+            difficulty: 'Zero-to-Hero • Phone + Free Editor',
+            timeEstimate: '1 Weekend',
+            summary: 'Script, shoot, and edit a crisp 90-second documentary profiling an interesting person, club, or craft near you.',
+            steps: [
+              { title: 'Step 1: Find Your Subject & 3 Questions (30 mins)', detail: 'Pick a local entrepreneur, librarian, athlete, or student innovator and ask 3 open-ended questions.', promptTip: 'Ask "What was your hardest moment?" for authentic emotion.' },
+              { title: 'Step 2: Shoot Interview + 10 B-Roll Clips (1 hr)', detail: 'Record clear audio near a window, plus 10 short close-up clips of their hands/work in action.', promptTip: 'Hold each shot steady for 5 full seconds.' },
+              { title: 'Step 3: Edit Tightly with Captions & Music (2 hrs)', detail: 'Cut out pauses, overlay B-roll while they speak, and add subtle background music.', promptTip: 'Keep total runtime under 90 seconds so every second earns attention.' },
+              { title: 'Step 4: Publish & Add to Creative Reel (30 mins)', detail: 'Post with a thoughtful caption and add the link to your Creative Portfolio.', promptTip: 'Media agencies love seeing finished storytelling samples.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'product-manager',
+        title: 'Product Manager & Tech Strategist',
+        stream: 'interdisciplinary',
+        streamLabel: 'Interdisciplinary (Tech + Design + Business)',
+        enjoyTags: ['people', 'puzzles', 'building'],
+        badgeColor: 'bg-purple-100 text-purple-700',
+        icon: 'fa-chess-queen',
+        tagline: 'Be the bridge between users, designers, and engineers—deciding WHAT to build and WHY.',
+        after10th: 'Any Stream → Engineering, Design, Economics, or Business + Product Sense',
+        whyStudentsLoveIt: 'Perfect if you like tech and design but love talking to users, solving strategy puzzles, and leading teams.',
+        skills: {
+          foundation: [
+            { id: 'product-sense', name: 'Product Sense & User Pain Discovery', why: 'Helps you spot why users love or abandon an app.', learnTip: 'Pick an app you use daily and list 3 improvements backed by user reasons.' },
+            { id: 'prd-writing', name: 'Writing Clear Feature Specs (PRDs)', why: 'Aligns designers and developers so nobody builds the wrong thing.', learnTip: 'Write a 1-page spec for adding a "Study Group" feature to Spotify.' },
+            { id: 'prioritization', name: 'Prioritization Frameworks (RICE / MVP)', why: 'You can’t build 50 features at once—learn how to pick the top 3.', learnTip: 'Rank 10 feature ideas by User Impact vs. Effort.' }
+          ],
+          core: [
+            { id: 'product-metrics', name: 'Product Metrics & A/B Testing', why: 'Measures whether a new feature actually helped students or failed.', learnTip: 'Define the #1 North Star metric for Duolingo or YouTube.' },
+            { id: 'wireframe-collab', name: 'Low-Fidelity Wireframing', why: 'Visual sketches communicate product ideas 10x faster than paragraphs.', learnTip: 'Sketch user flows in Figma or Excalidraw.' },
+            { id: 'tech-literacy', name: 'API & Tech Architecture Literacy', why: 'Lets you collaborate respectfully with engineers without needing to code full-time.', learnTip: 'Understand how frontend, backend, and databases talk to each other.' }
+          ],
+          standout: [
+            { id: 'product-teardown', name: 'Product Teardown Deck', why: 'The #1 portfolio asset that lands APM (Associate Product Manager) internships.', learnTip: 'Create a 6-slide teardown of how Zomato or Notion retains users.' },
+            { id: 'hackathon-pm', name: 'Leading a Hackathon Squad', why: 'Shows real leadership under pressure.', learnTip: 'Act as the user researcher, pitch lead, and scope manager at a hackathon.' },
+            { id: 'ai-product', name: 'AI Product Strategy & Ethics', why: 'Companies need PMs who know where AI genuinely helps vs. where it’s hype.', learnTip: 'Design an AI feature with clear user trust safeguards.' }
+          ]
+        },
+        projects: [
+          {
+            id: 'proj-product-teardown',
+            title: '6-Slide Product Teardown & Feature Improvement Deck',
+            difficulty: 'Zero-to-Hero • No Coding',
+            timeEstimate: '1 Weekend',
+            summary: 'Analyze a popular student app (like Notion, Spotify, or Duolingo) and propose one data-backed new feature.',
+            steps: [
+              { title: 'Step 1: Pick an App & Interview 3 Users (45 mins)', detail: 'Ask 3 friends when they last felt stuck or frustrated using that app.', promptTip: 'Look for repeated complaints—that’s your opportunity!' },
+              { title: 'Step 2: Define the Core Problem & User Persona (45 mins)', detail: 'Summarize who the user is and what goal they are trying to accomplish.', promptTip: 'Be specific: e.g., "1st-year hosteller revising on mobile".' },
+              { title: 'Step 3: Sketch the Solution & Success Metrics (1.5 hrs)', detail: 'Draw 2 wireframe screens of your proposed feature and state how you’ll measure success.', promptTip: 'Include 1 potential risk and how you’d solve it.' },
+              { title: 'Step 4: Polish into a Clean 6-Slide Deck (45 mins)', detail: 'Export as PDF and share it in Product communities or attach to APM internship applications.', promptTip: 'Recruiters rarely see high school or early college students doing real teardowns!' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Curated Opportunities Database
+    const OPPORTUNITIES_DB = [
+      {
+        id: 'opp-sih-junior',
+        title: 'Smart India Hackathon (SIH) / Junior Ideathon Track',
+        type: 'hackathon',
+        typeLabel: 'National Hackathon',
+        streams: ['tech', 'interdisciplinary', 'science'],
+        eligibility: 'Class 11–12 & All College Years',
+        beginnerFriendly: true,
+        deadline: 'Rolling / Next Cohort in 18 Days',
+        whyItFits: 'Team-based problem solving where beginners can contribute UI ideas, research, pitching, or basic prototypes.',
+        prepChecklist: ['Form a 4–6 member balanced team (coder + designer + presenter)', 'Pick 1 problem statement you personally understand', 'Build a clickable prototype before writing complex code']
+      },
+      {
+        id: 'opp-design-thon',
+        title: 'National Student UI/UX & Designathon Challenge',
+        type: 'challenge',
+        typeLabel: 'Design Challenge',
+        streams: ['arts', 'interdisciplinary', 'tech'],
+        eligibility: 'High School & College Undergrads (Zero Coding)',
+        beginnerFriendly: true,
+        deadline: 'Closes in 11 Days',
+        whyItFits: '48-hour weekend challenge to redesign an everyday civic or student app in Figma.',
+        prepChecklist: ['Set up a free Figma student account', 'Review 2 UX case study examples', 'Focus on clear problem explanation over fancy animations']
+      },
+      {
+        id: 'opp-case-comp',
+        title: 'Wharton / IIM-Style Youth Business & Case Competition',
+        type: 'challenge',
+        typeLabel: 'Case Competition',
+        streams: ['commerce', 'interdisciplinary'],
+        eligibility: 'Class 10–12 & 1st/2nd Year College',
+        beginnerFriendly: true,
+        deadline: 'Closes in 14 Days',
+        whyItFits: 'Analyze a real company growth puzzle and submit a 5-slide strategy deck.',
+        prepChecklist: ['Practice basic market sizing & unit economics', 'Keep slides visual with clear headline takeaways', 'Rehearse a crisp 3-minute pitch']
+      },
+      {
+        id: 'opp-micro-intern',
+        title: 'Remote 4-Week Student Micro-Internship (Startup Cohort)',
+        type: 'internship',
+        typeLabel: 'Beginner Micro-Internship',
+        streams: ['tech', 'arts', 'commerce', 'interdisciplinary'],
+        eligibility: '1st/2nd Year College & Gap-Year Students (5–8 hrs/week)',
+        beginnerFriendly: true,
+        deadline: 'Applications Open Now',
+        whyItFits: 'Designed specifically for students with NO prior work experience—evaluated on 1 small portfolio project.',
+        prepChecklist: ['Complete at least 1 project in Step 3 (Build & Showcase)', 'Write a 4-line note explaining why you like their product', 'Share a live link to your work']
+      },
+      {
+        id: 'opp-bio-symposium',
+        title: 'Youth Life Sciences & Bioinformatics Poster Fellowship',
+        type: 'challenge',
+        typeLabel: 'Research Fellowship',
+        streams: ['science'],
+        eligibility: 'Class 11–12 & B.Sc / B.Tech Biotech Students',
+        beginnerFriendly: true,
+        deadline: 'Closes in 21 Days',
+        whyItFits: 'Submit a digital research poster or literature review—great mentorship from grad researchers.',
+        prepChecklist: ['Pick a focused biology/health topic', 'Summarize 3 peer-reviewed papers clearly', 'Design a clean 1-page visual scientific poster']
+      },
+      {
+        id: 'opp-open-source',
+        title: 'GirlScript / Hacktoberfest Beginner Open-Source Sprint',
+        type: 'hackathon',
+        typeLabel: 'Open Source Sprint',
+        streams: ['tech', 'arts'],
+        eligibility: 'Complete Beginners Welcome (Docs, Design & Code)',
+        beginnerFriendly: true,
+        deadline: 'Starts Next Month',
+        whyItFits: 'Features "Good First Issue" tags—you can contribute documentation, UI tweaks, or beginner bug fixes.',
+        prepChecklist: ['Create a GitHub account', 'Learn how to fork a repo and open a Pull Request', 'Filter issues labeled "good-first-issue"']
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // -------------------------------------------------------------------------
+    const DEFAULT_STATE = {
+      stage: 'college_early',
+      stream: 'tech',
+      vibe: 'lost',
+      selectedCareerId: 'fullstack-ai',
+      enjoyFilter: 'all',
+      oppFilter: 'all',
+      activeTab: 'discover',
+      // Map of skillId -> 'none' | 'learning' | 'mastered'
+      skillStatuses: {
+        'html-css': 'learning'
+      },
+      // Map of projectId -> active selected project
+      selectedProjectId: 'proj-study-buddy',
+      // Map of "projectId:stepIndex" -> boolean
+      completedProjectSteps: {}
+    };
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('compass_ai_state_v1');
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        // Fallback safely if localStorage is blocked
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('compass_ai_state_v1', JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getSelectedCareer() {
+      return CAREERS_DB.find(c => c.id === appState.selectedCareerId) || CAREERS_DB[0];
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. UI RENDERING & NAVIGATION CONTROLLERS
+    // -------------------------------------------------------------------------
+    function initApp() {
+      // Sync selectors with saved state
+      document.getElementById('select-stage').value = appState.stage;
+      document.getElementById('select-stream').value = appState.stream;
+      document.getElementById('select-vibe').value = appState.vibe;
+
+      updateHeroGuidance();
+      renderDiscoverCareers();
+      renderLearnSkills();
+      renderBuildProjects();
+      renderOpportunities();
+      switchTab(appState.activeTab || 'discover', false);
+    }
+
+    function updateProfileState() {
+      appState.stage = document.getElementById('select-stage').value;
+      appState.stream = document.getElementById('select-stream').value;
+      appState.vibe = document.getElementById('select-vibe').value;
+      saveState();
+
+      updateHeroGuidance();
+      renderDiscoverCareers();
+      renderOpportunities();
+      showToast('Companion updated to match your stage & vibe!', 'success');
+    }
+
+    function updateHeroGuidance() {
+      const career = getSelectedCareer();
+      document.getElementById('header-career-name').textContent = career.title;
+
+      const stageMap = {
+        school: 'Class 10–12 Explorer',
+        college_early: 'College 1st/2nd Yr',
+        college_senior: 'College Senior',
+        switcher: 'Career Explorer'
+      };
+      document.getElementById('mentor-context-subtitle').textContent = `Guiding: ${stageMap[appState.stage]} • ${career.title}`;
+
+      const greetingEl = document.getElementById('hero-greeting');
+      const stepTextEl = document.getElementById('next-micro-step-text');
+      const stepBtnEl = document.getElementById('next-micro-step-btn');
+
+      if (appState.stage === 'school') {
+        greetingEl.textContent = 'In Class 10–12? Let’s turn stream confusion into clarity.';
+      } else if (appState.stage === 'college_early') {
+        greetingEl.textContent = 'Early in college? You’re right on time to build real skills.';
+      } else if (appState.stage === 'college_senior') {
+        greetingEl.textContent = 'Final stretch? Let’s turn your skills into proof-of-work projects.';
+      } else {
+        greetingEl.textContent = 'Exploring a fresh direction? Let’s take it one calm step at a time.';
+      }
+
+      if (appState.vibe === 'lost') {
+        stepTextEl.textContent = `Not sure where to start? Take the 30-sec Stream & Career Quiz or explore "${career.title}" below.`;
+        stepBtnEl.innerHTML = `Take 30s Quiz <i class="fa-solid fa-wand-magic-sparkles ml-1"></i>`;
+      } else if (appState.vibe === 'curious') {
+        stepTextEl.textContent = `Your path is set to "${career.title}". Next step: Master your first 3 Foundation skills in Step 2.`;
+        stepBtnEl.innerHTML = `Go to Skill Roadmap <i class="fa-solid fa-arrow-right ml-1"></i>`;
+      } else if (appState.vibe === 'builder') {
+        stepTextEl.textContent = `Ready to build? Follow our Zero-to-Hero weekend project guide for "${career.title}" in Step 3.`;
+        stepBtnEl.innerHTML = `Start Guided Project <i class="fa-solid fa-hammer ml-1"></i>`;
+      } else {
+        stepTextEl.textContent = `Time to shine! Check beginner-friendly hackathons & micro-internships curated for "${career.title}".`;
+        stepBtnEl.innerHTML = `View Opportunities <i class="fa-solid fa-rocket ml-1"></i>`;
+      }
+    }
+
+    function handleSmartAction() {
+      if (appState.vibe === 'lost') {
+        openStreamQuizModal();
+      } else if (appState.vibe === 'curious') {
+        switchTab('learn');
+      } else if (appState.vibe === 'builder') {
+        switchTab('build');
+      } else {
+        switchTab('opportunities');
+      }
+    }
+
+    function switchTab(tabName, shouldSave = true) {
+      appState.activeTab = tabName;
+      if (shouldSave) saveState();
+
+      // Hide all panels
+      document.querySelectorAll('.pillar-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${tabName}`).classList.remove('hidden');
+
+      // Reset all tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('tab-active');
+        btn.classList.add('bg-white', 'text-slate-700', 'hover:bg-slate-50');
+      });
+
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('bg-white', 'text-slate-700', 'hover:bg-slate-50');
+    }
+
+    // -------------------------------------------------------------------------
+    // PILLAR 1: RENDER DISCOVER CAREERS
+    // -------------------------------------------------------------------------
+    function setEnjoyFilter(tag) {
+      appState.enjoyFilter = tag;
+      saveState();
+
+      document.querySelectorAll('.enjoy-pill').forEach(btn => {
+        if (btn.dataset.enjoy === tag) {
+          btn.className = 'enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'enjoy-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition';
+        }
+      });
+
+      renderDiscoverCareers();
+    }
+
+    function renderDiscoverCareers() {
+      const grid = document.getElementById('careers-grid');
+      const filtered = CAREERS_DB.filter(c => {
+        const streamMatch = appState.stream === 'all' || c.stream === appState.stream;
+        const enjoyMatch = appState.enjoyFilter === 'all' || c.enjoyTags.includes(appState.enjoyFilter);
+        return streamMatch && enjoyMatch;
+      });
+
+      document.getElementById('career-count-label').textContent = `Showing ${filtered.length} matching career path${filtered.length === 1 ? '' : 's'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto text-xl">
+              <i class="fa-solid fa-compass"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900">No exact match for that filter combo</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">Try switching Stream to "Not Sure Yet (Show All)" or reset your interest tag to explore cross-stream careers!</p>
+            <button onclick="resetDiscoverFilters()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Show All Careers</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(career => {
+        const isSelected = career.id === appState.selectedCareerId;
+        return `
+          <article class="glass-card rounded-3xl p-5 flex flex-col justify-between transition hover:shadow-md ${isSelected ? 'ring-2 ring-brand-600 bg-white' : ''}">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${career.badgeColor}">
+                  ${career.streamLabel}
+                </span>
+                ${isSelected ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-check mr-1"></i>Active Path</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg shrink-0">
+                  <i class="fa-solid ${career.icon}"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-lg text-slate-900 leading-snug">${career.title}</h3>
+              </div>
+
+              <p class="text-sm text-slate-600 leading-relaxed">${career.tagline}</p>
+
+              <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5 text-xs border border-slate-100">
+                <div><strong class="text-slate-700">After Class 10:</strong> <span class="text-slate-600">${career.after10th}</span></div>
+                <div><strong class="text-slate-700">Why students love it:</strong> <span class="text-slate-600">${career.whyStudentsLoveIt}</span></div>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-100 flex items-center gap-2">
+              <button onclick="selectTargetCareer('${career.id}')" class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs transition ${isSelected ? 'bg-emerald-600 text-white' : 'bg-brand-600 hover:bg-brand-700 text-white shadow-xs'}">
+                ${isSelected ? '<i class="fa-solid fa-check-circle mr-1"></i> Locked as Target' : 'Select as My Target Path'}
+              </button>
+              <button onclick="askMentorCustom('Tell me honestly: Is ${career.title} a good fit for me, and what is the easiest way to test if I enjoy it this week?')" title="Ask AI Mentor about this career" class="p-2.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 transition">
+                <i class="fa-solid fa-sparkles"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function resetDiscoverFilters() {
+      appState.stream = 'all';
+      appState.enjoyFilter = 'all';
+      document.getElementById('select-stream').value = 'all';
+      saveState();
+      setEnjoyFilter('all');
+    }
+
+    function selectTargetCareer(careerId) {
+      appState.selectedCareerId = careerId;
+      const career = getSelectedCareer();
+      appState.selectedProjectId = career.projects[0].id;
+      saveState();
+
+      updateHeroGuidance();
+      renderDiscoverCareers();
+      renderLearnSkills();
+      renderBuildProjects();
+      renderOpportunities();
+
+      showToast(`Locked "${career.title}"! Your Skill Tree, Projects & Opportunities are updated.`, 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // PILLAR 2: RENDER LEARN & UPSKILL
+    // -------------------------------------------------------------------------
+    function renderLearnSkills() {
+      const career = getSelectedCareer();
+      document.getElementById('learn-stream-badge').textContent = career.streamLabel;
+      document.getElementById('learn-career-title').textContent = career.title;
+
+      const tiers = [
+        { key: 'foundation', title: 'Tier 1: Foundation (Start Here)', subtitle: 'Zero-experience essentials', accent: 'emerald' },
+        { key: 'core', title: 'Tier 2: Core Builder', subtitle: 'Build real confidence & projects', accent: 'indigo' },
+        { key: 'standout', title: 'Tier 3: Standout & Job-Ready', subtitle: 'Crack hackathons & internships', accent: 'violet' }
+      ];
+
+      let totalSkills = 0;
+      let masteredCount = 0;
+
+      const container = document.getElementById('skills-tiers-container');
+      container.innerHTML = tiers.map(tier => {
+        const skillsList = career.skills[tier.key];
+        totalSkills += skillsList.length;
+
+        const cardsHtml = skillsList.map(skill => {
+          const status = appState.skillStatuses[skill.id] || 'none';
+          if (status === 'mastered') masteredCount++;
+
+          const statusConfig = {
+            none: { label: 'Not Started', cls: 'bg-slate-100 text-slate-600 hover:bg-slate-200', icon: 'fa-circle' },
+            learning: { label: 'Learning Now', cls: 'bg-amber-100 text-amber-800 border border-amber-300', icon: 'fa-spinner' },
+            mastered: { label: 'Mastered ✓', cls: 'bg-emerald-100 text-emerald-800 border border-emerald-300', icon: 'fa-circle-check' }
+          }[status];
+
+          return `
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-2.5 shadow-2xs">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-display font-bold text-sm text-slate-900 leading-snug">${skill.name}</h4>
+                <button onclick="cycleSkillStatus('${skill.id}')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full transition ${statusConfig.cls}">
+                  ${statusConfig.label}
+                </button>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                <strong class="text-slate-700">Why it matters:</strong> ${skill.why}
+              </p>
+              <div class="p-2.5 rounded-xl bg-slate-50 text-[11px] text-slate-600 border border-slate-100">
+                <i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i>
+                <strong>How to learn fast:</strong> ${skill.learnTip}
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="askMentorCustom('Explain ${skill.name} like I am 15 years old, using a fun real-life analogy, and tell me what to practice first.')" class="text-[11px] font-semibold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Explain Like I'm 15
+                </button>
+                <button onclick="askMentorCustom('Give me a calm 7-day micro-plan (just 30 mins a day) to learn ${skill.name} from scratch.')" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition">
+                  7-Day Plan
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5">
+            <div class="pb-2 border-b border-slate-200/70">
+              <h3 class="font-display font-extrabold text-base text-slate-900">${tier.title}</h3>
+              <p class="text-xs text-slate-500">${tier.subtitle}</p>
+            </div>
+            <div class="space-y-3">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = totalSkills > 0 ? Math.round((masteredCount / totalSkills) * 100) : 0;
+      document.getElementById('skill-progress-percent').textContent = `${pct}%`;
+      document.getElementById('skill-progress-bar').style.width = `${pct}%`;
+      document.getElementById('skill-progress-caption').textContent = `${masteredCount} of ${totalSkills} skills mastered • Click status pills to cycle`;
+
+      updatePortfolioShowcase();
+    }
+
+    function cycleSkillStatus(skillId) {
+      const current = appState.skillStatuses[skillId] || 'none';
+      const next = current === 'none' ? 'learning' : current === 'learning' ? 'mastered' : 'none';
+      appState.skillStatuses[skillId] = next;
+      saveState();
+      renderLearnSkills();
+    }
+
+    // -------------------------------------------------------------------------
+    // PILLAR 3: RENDER BUILD & SHOWCASE (ZERO-TO-HERO GUIDED BUILDER)
+    // -------------------------------------------------------------------------
+    function renderBuildProjects() {
+      const career = getSelectedCareer();
+      const projects = career.projects;
+
+      if (!projects.some(p => p.id === appState.selectedProjectId)) {
+        appState.selectedProjectId = projects[0].id;
+      }
+
+      const pillsContainer = document.getElementById('project-selector-pills');
+      pillsContainer.innerHTML = projects.map((proj, idx) => {
+        const active = proj.id === appState.selectedProjectId;
+        return `
+          <button onclick="selectProject('${proj.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+            Project ${idx + 1}: ${proj.title.split(' ').slice(0, 3).join(' ')}...
+          </button>
+        `;
+      }).join('');
+
+      const activeProj = projects.find(p => p.id === appState.selectedProjectId) || projects[0];
+      const completedCount = activeProj.steps.filter((_, i) => appState.completedProjectSteps[`${activeProj.id}:${i}`]).length;
+      const projPct = Math.round((completedCount / activeProj.steps.length) * 100);
+
+      const workspace = document.getElementById('active-project-workspace');
+      workspace.innerHTML = `
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50/90 via-orange-50/70 to-yellow-50/80 border border-amber-200/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-800 bg-white px-2.5 py-0.5 rounded-full border border-amber-200">
+              ${activeProj.difficulty} • ⏱️ ${activeProj.timeEstimate}
+            </span>
+            <span class="text-xs font-bold text-slate-700">${completedCount}/${activeProj.steps.length} Steps Done (${projPct}%)</span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">${activeProj.title}</h3>
+          <p class="text-sm text-slate-700">${activeProj.summary}</p>
+        </div>
+
+        <div class="space-y-3">
+          ${activeProj.steps.map((step, idx) => {
+            const key = `${activeProj.id}:${idx}`;
+            const checked = !!appState.completedProjectSteps[key];
+            return `
+              <div class="p-4 rounded-2xl border transition ${checked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200'}">
+                <div class="flex items-start gap-3">
+                  <input type="checkbox" id="chk-${idx}" ${checked ? 'checked' : ''} onchange="toggleProjectStep('${activeProj.id}', ${idx})" class="mt-1 w-5 h-5 rounded-md accent-emerald-600 cursor-pointer shrink-0" />
+                  <div class="flex-1 space-y-1.5">
+                    <label for="chk-${idx}" class="font-display font-bold text-sm sm:text-base text-slate-900 cursor-pointer block ${checked ? 'line-through text-slate-500' : ''}">
+                      ${step.title}
+                    </label>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${step.detail}</p>
+                    <div class="text-xs text-brand-700 bg-brand-50/80 px-3 py-2 rounded-xl border border-brand-100">
+                      <strong>Mentor Tip:</strong> ${step.promptTip}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="askMentorCustom('I am building the project: ${activeProj.title}. I am a complete beginner and feeling stuck. Can you walk me through Step 1 in extreme detail?')" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-life-ring"></i>
+            <span>Stuck? Ask AI Project Coach</span>
+          </button>
+          <span class="text-xs text-slate-500">Tick all steps to feature this project in your Live Showcase!</span>
+        </div>
+      `;
+
+      updatePortfolioShowcase();
+    }
+
+    function selectProject(projectId) {
+      appState.selectedProjectId = projectId;
+      saveState();
+      renderBuildProjects();
+    }
+
+    function toggleProjectStep(projectId, stepIdx) {
+      const key = `${projectId}:${stepIdx}`;
+      appState.completedProjectSteps[key] = !appState.completedProjectSteps[key];
+      saveState();
+      renderBuildProjects();
+    }
+
+    function updatePortfolioShowcase() {
+      const career = getSelectedCareer();
+      document.getElementById('portfolio-career-tag').textContent = `Aspiring ${career.title}`;
+
+      // Gather mastered or learning skills
+      const allSkills = [...career.skills.foundation, ...career.skills.core, ...career.skills.standout];
+      const activeSkills = allSkills.filter(s => appState.skillStatuses[s.id] === 'mastered' || appState.skillStatuses[s.id] === 'learning');
+
+      const skillsChips = document.getElementById('portfolio-skills-chips');
+      if (activeSkills.length === 0) {
+        skillsChips.innerHTML = `<span class="text-xs text-indigo-300/80 italic">Mark skills in Step 2 to display here</span>`;
+      } else {
+        skillsChips.innerHTML = activeSkills.map(s => {
+          const isMastered = appState.skillStatuses[s.id] === 'mastered';
+          return `<span class="text-[11px] font-medium px-2 py-0.5 rounded-md ${isMastered ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'bg-white/10 text-indigo-100'}">${isMastered ? '✓ ' : ''}${s.name}</span>`;
+        }).join('');
+      }
+
+      // Gather projects progress across all careers
+      const projList = document.getElementById('portfolio-projects-list');
+      const itemsHtml = career.projects.map(p => {
+        const done = p.steps.filter((_, i) => appState.completedProjectSteps[`${p.id}:${i}`]).length;
+        const isComplete = done === p.steps.length;
+        return `
+          <div class="flex items-center justify-between bg-white/5 px-2.5 py-2 rounded-xl">
+            <span class="truncate pr-2 ${isComplete ? 'text-emerald-300 font-semibold' : 'text-slate-300'}">
+              ${isComplete ? '🏆' : '🚧'} ${p.title}
+            </span>
+            <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full ${isComplete ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-300'}">
+              ${isComplete ? 'Completed' : `${done}/${p.steps.length} steps`}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      projList.innerHTML = itemsHtml;
+    }
+
+    function copyPortfolioSummary() {
+      const career = getSelectedCareer();
+      const allSkills = [...career.skills.foundation, ...career.skills.core, ...career.skills.standout];
+      const mastered = allSkills.filter(s => appState.skillStatuses[s.id] === 'mastered').map(s => s.name);
+
+      const bioText = `Hi! I'm an aspiring ${career.title} building hands-on projects via CompassAI.${mastered.length ? ` Skills: ${mastered.join(', ')}.` : ''} Currently looking for beginner-friendly hackathons, collaborations, and micro-internships!`;
+
+      // Reliable clipboard copy using hidden textarea + execCommand
+      const tempInput = document.createElement('textarea');
+      tempInput.value = bioText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Student portfolio bio copied to clipboard!', 'success');
+    }
+
+    // -------------------------------------------------------------------------
+    // PILLAR 4: RENDER OPPORTUNITIES
+    // -------------------------------------------------------------------------
+    function setOppFilter(type) {
+      appState.oppFilter = type;
+      saveState();
+
+      document.querySelectorAll('.opp-pill').forEach(btn => {
+        if (btn.dataset.opp === type) {
+          btn.className = 'opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition';
+        } else {
+          btn.className = 'opp-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-brand-400 transition';
+        }
+      });
+
+      renderOpportunities();
+    }
+
+    function renderOpportunities() {
+      const career = getSelectedCareer();
+      document.getElementById('opp-career-label').textContent = career.title;
+
+      const filtered = OPPORTUNITIES_DB.filter(opp => {
+        const typeMatch = appState.oppFilter === 'all' || opp.type === appState.oppFilter;
+        const streamMatch = opp.streams.includes(career.stream);
+        return typeMatch && streamMatch;
+      });
+
+      const grid = document.getElementById('opportunities-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full glass-card rounded-3xl p-8 text-center space-y-2">
+            <h3 class="font-display font-bold text-lg text-slate-900">No opportunities in this specific sub-category</h3>
+            <p class="text-sm text-slate-600">Click "All Matches" above to view every hackathon & challenge curated for ${career.title}.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(opp => `
+        <article class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800">
+                ${opp.typeLabel}
+              </span>
+              ${opp.beginnerFriendly ? `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"><i class="fa-solid fa-seedling mr-1"></i>First-Timer Friendly</span>` : ''}
+            </div>
+
+            <h3 class="font-display font-extrabold text-lg text-slate-900 leading-snug">${opp.title}</h3>
+
+            <div class="flex flex-wrap gap-3 text-xs text-slate-500">
+              <span><i class="fa-solid fa-user-graduate text-brand-500 mr-1"></i>${opp.eligibility}</span>
+              <span><i class="fa-regular fa-clock text-amber-500 mr-1"></i>${opp.deadline}</span>
+            </div>
+
+            <p class="text-sm text-slate-600 leading-relaxed">${opp.whyItFits}</p>
+
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70 space-y-1.5">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">3-Step Beginner Prep Checklist:</div>
+              <ul class="space-y-1 text-xs text-slate-700">
+                ${opp.prepChecklist.map(item => `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>${item}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center gap-2.5">
+            <button onclick="askMentorCustom('I want to apply for ${opp.title} as a beginner in ${career.title}. Give me a 3-day preparation plan and write a short application pitch I can customize!')" class="flex-1 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>AI Application Pitch & Prep</span>
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. STREAM & CAREER DECIDER QUIZ LOGIC
+    // -------------------------------------------------------------------------
+    function openStreamQuizModal() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeStreamQuizModal() {
+      const modal = document.getElementById('quiz-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitStreamQuiz() {
+      const q1 = document.querySelector('input[name="q1"]:checked')?.value || 'tech';
+      const q2 = document.querySelector('input[name="q2"]:checked')?.value || 'builder';
+
+      let recommendedCareerId = 'fullstack-ai';
+      let recommendedStream = q1;
+
+      if (q2 === 'organizer') {
+        recommendedCareerId = 'product-manager';
+        recommendedStream = 'interdisciplinary';
+      } else if (q1 === 'tech') {
+        recommendedCareerId = q2 === 'presenter' ? 'ui-ux-designer' : 'fullstack-ai';
+      } else if (q1 === 'arts') {
+        recommendedCareerId = q2 === 'builder' ? 'ui-ux-designer' : 'digital-media-creator';
+      } else if (q1 === 'commerce') {
+        recommendedCareerId = 'fintech-business';
+      } else if (q1 === 'science') {
+        recommendedCareerId = 'biotech-health';
+      }
+
+      appState.stream = recommendedStream;
+      document.getElementById('select-stream').value = recommendedStream;
+      selectTargetCareer(recommendedCareerId);
+      closeStreamQuizModal();
+
+      const matched = getSelectedCareer();
+      askMentorCustom(`I just took the Stream Decider Quiz and got matched with "${matched.title}" (${matched.streamLabel})! Can you give me an encouraging 3-step roadmap for this week so I don't feel overwhelmed?`);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. AI CAREER MENTOR DRAWER & GEMINI API INTEGRATION
+    // -------------------------------------------------------------------------
+    let chatHistory = [];
+
+    function toggleMentorDrawer(open) {
+      const drawer = document.getElementById('mentor-drawer');
+      const backdrop = document.getElementById('mentor-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        drawer.classList.remove('translate-x-full');
+        document.getElementById('mentor-input').focus();
+      } else {
+        backdrop.classList.add('hidden');
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function askMentorCustom(promptText) {
+      toggleMentorDrawer(true);
+      sendMessageToGemini(promptText);
+    }
+
+    function handleMentorSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('mentor-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendMessageToGemini(text);
+    }
+
+    function appendChatBubble(role, htmlContent) {
+      const container = document.getElementById('mentor-chat-messages');
+      const wrapper = document.createElement('div');
+
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[82%] bg-brand-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-sm shadow-xs">
+            ${escapeHtml(htmlContent)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-2.5';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-sparkles text-xs"></i>
+          </div>
+          <div class="max-w-[86%] bg-white border border-slate-200/90 rounded-2xl rounded-tl-none p-3.5 text-sm text-slate-700 shadow-xs space-y-2 leading-relaxed">
+            ${formatMarkdownLite(htmlContent)}
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+      return wrapper;
+    }
+
+    async function sendMessageToGemini(userMessage) {
+      appendChatBubble('user', userMessage);
+
+      // Add loading indicator bubble
+      const container = document.getElementById('mentor-chat-messages');
+      const loadingEl = document.createElement('div');
+      loadingEl.className = 'flex items-start gap-2.5';
+      loadingEl.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-sparkles text-xs animate-spin"></i>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 text-xs text-slate-500">
+          Thinking through the best step for you...
+        </div>
+      `;
+      container.appendChild(loadingEl);
+      container.scrollTop = container.scrollHeight;
+
+      const career = getSelectedCareer();
+      const systemInstruction = `You are CompassAI, a warm, empathetic, and practical personal AI career mentor for students (Class 10 through college).
+Current Student Profile:
+- Stage: ${appState.stage}
+- Broad Stream Interest: ${appState.stream}
+- Current Confusion/Vibe: ${appState.vibe}
+- Selected Target Career Path: ${career.title} (${career.streamLabel})
+
+Rules for your guidance:
+1. NEVER dump generic lists of 20 websites or overwhelming corporate jargon.
+2. Always break advice into clear, encouraging, bite-sized steps (1-2-3 format) that a beginner can start TODAY from zero.
+3. Keep responses concise (under 180 words unless asked for a detailed plan), friendly, and tailored specifically to their stage and chosen career path.
+4. End with one gentle, motivating next micro-action or clarifying question.`;
+
+      chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+
+      const apiKey = ""; // Runtime-provided API key
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: chatHistory.slice(-8), // Keep recent context window clean
+        systemInstruction: {
+          parts: [{ text: systemInstruction }]
+        }
+      };
+
+      try {
+        const replyText = await fetchWithBackoff(apiUrl, payload);
+        loadingEl.remove();
+        chatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+        appendChatBubble('model', replyText);
+      } catch (err) {
+        loadingEl.remove();
+        const fallbackReply = generateOfflineMentorFallback(userMessage, career);
+        appendChatBubble('model', fallbackReply);
+      }
+    }
+
+    // Exponential backoff helper (1s, 2s, 4s) without noisy console errors
+    async function fetchWithBackoff(url, payload, retries = 3, delay = 1000) {
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return text;
+        } catch (e) {
+          if (attempt === retries - 1) throw e;
+          await new Promise(res => setTimeout(res, delay * Math.pow(2, attempt)));
+        }
+      }
+    }
+
+    // Smart local fallback if offline/sandboxed without API access
+    function generateOfflineMentorFallback(prompt, career) {
+      const firstSkill = career.skills.foundation[0];
+      const firstProj = career.projects[0];
+      return `Here is your calm, zero-overwhelm game plan for **${career.title}**:\n\n` +
+        `1. **Today (30 mins):** Focus only on **${firstSkill.name}**. ${firstSkill.learnTip}\n` +
+        `2. **This Weekend:** Open Step 3 (*Build & Showcase*) and complete **Step 1** of *"${firstProj.title}"*—starting from zero is totally fine!\n` +
+        `3. **Next Week:** Once you have even a rough draft, check Step 4 (*Opportunities*) for a First-Timer Friendly challenge.\n\n` +
+        `Would you like me to break down **${firstSkill.name}** into a 15-minute starter exercise?`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. UTILITY HELPERS (SAFE FORMATTING & NON-BLOCKING TOASTS)
+    // -------------------------------------------------------------------------
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatMarkdownLite(text) {
+      let safe = escapeHtml(text);
+      // Bold **text**
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+      // Italic *text*
+      safe = safe.replace(/\*(.*?)\*/g, '<em>$1</em>');
+      // Convert line breaks into clean paragraphs/lists
+      return safe.split('\n').filter(line => line.trim() !== '').map(line => `<p>${line}</p>`).join('');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-xl border border-slate-700 transition-all duration-300';
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-compass text-brand-400'}"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
