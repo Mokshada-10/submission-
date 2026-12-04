@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Environment & Secrets
+.env
+.env*.local
+
+# Local runtime DB state (generated automatically in local demo mode)
+/data/local-db.json
+
+# Logs & Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tsbuildinfo
+next-env.d.ts
+
+# Legacy prototype
+legacy-prototype/
